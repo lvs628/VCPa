@@ -101,6 +101,7 @@ CLocVar* CSetLocVar::GetAddressVar(string nam)
     CLocVar vs(nullptr,nam);
     TIteratorLocVar bg=pArray->begin();
     while (bg != pArray->end()) {
+        CVar *pVar = &*bg;
         if (bg->strName == "") {
         }
         bg++;

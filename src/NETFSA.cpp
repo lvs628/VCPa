@@ -15,11 +15,133 @@
 #include "SetVarFSA.h"
 #include "csetlocvar.h"
 #include "esp_timer.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 //				                   TNetFsa
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#include <thread>
 TNetFsa::TNetFsa(CArrayNetFsa *pCArray, string str)
 {
     IfStopTask(nullptr);
@@ -58,17 +180,18 @@ TNetFsa::TNetFsa(CArrayNetFsa *pCArray, string str)
     // создать массив для списка указателей на переменные автоманого пространства
     pCSetVar	= new CSetVarNetFsa(pCArrayNetFsa->pTAppCore, "NetFsa_"+strName);
     dAmbiguity = 0;
-}
+    tStartTime = esp_timer_get_time();
+ }
 
 TNetFsa::~TNetFsa()
 {
-/*
+    return;
     if (pid_task)
-        delete[] pid_task;
+//        delete[] pid_task;
     if (pStackWsp) {
         int n = pStackWsp->GetRest();
         n = len_pid - n;
-        delete pStackWsp;
+//        delete pStackWsp;
     }
     if (pStackTsk) {
         int n = pStackTsk->GetRest();
@@ -76,11 +199,76 @@ TNetFsa::~TNetFsa()
 //        delete pStackTsk;
     }
     if (pCSetVar) {
-        delete pCSetVar;
+//        delete pCSetVar;
     }
     strListTypeVar.clear();
-*/
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 //===================================================================
 //                                                           OnIdle
@@ -89,6 +277,13 @@ void TNetFsa::OnIdle(CVarSetting *pCV) {
     OnIdleSYS(pCV);
 }
 
+
+
+
+
+
+
+
 void TNetFsa::OnIdleSYS(CVarSetting *pCV)
 {
     if (dDeltaTime != pCV->dDeltaTime) {
@@ -96,16 +291,22 @@ void TNetFsa::OnIdleSYS(CVarSetting *pCV)
         dCountDeltaTime = 0;
     }
     if (pCV->bIfSynchronousOperation) {
-//        double dT0 = tickT0.elapsed();              // ����� � ��������
-        double dDDt = esp_timer_get_time()/1000;    // 1 - секунды; 1e3 - миллисекунды; 1e6 - микросекунды
 //        double dDDt = dT0*pCV->dCoefficientTime;    // 1 - секунды; 1e3 - миллисекунды; 1e6 - микросекунды
+#ifdef _WIN32
+        double dT0 = tickT0.elapsed();              // время в секундах
+        double dDDt = dT0*1000;    // 1 - секунды; 1e3 - миллисекунды; 1e6 - микросекунды
         double dt = dCountDeltaTime * dDeltaTime;
+#endif
+#ifdef ESP32
+        double dDDt = esp_timer_get_time();    // 1 - секунды; 1e3 - миллисекунды; 1e6 - микросекунды
+        double dt = dCountDeltaTime * dDeltaTime*1000;
+#endif
         if (dDDt>=dt) {
+//            if (pCV->strNameNetFsa == "InitFsaWorld") 
+//                Serial.printf("dDDt= %.1f, dt = %.1f\n", llDDt, dt);
             dAmbiguity = dDDt-dt;		// ��� ����������� ����������� ����������� ����������� �������
-
-            if (dAmbiguity>0) {
-                Serial.print(pCV->strName.c_str()); Serial.print(":"); Serial.print(dAmbiguity);Serial.print(" ");
-            }
+//            if (pCV->strNameNetFsa == "InitFsaWorld") 
+//                Serial.printf("dAmbiguity= %.1f\n", dAmbiguity);
 //            double dTimeTick = tickPrevTime.elapsed()*pCV->dCoefficientTime;
             double dTimeTick = 0;
             if (pCV->pTAppCore->pVarDeltaTimeSystem)
@@ -121,9 +322,14 @@ void TNetFsa::OnIdleSYS(CVarSetting *pCV)
         }
     }
     else {
+#ifdef _WIN32
 //        t1.restart();   // = LTime();
 //        double d = tickPrevTime.elapsed()*pCV->dCoefficientTime;
+        double d = tickPrevTime.elapsed()*1000;
+#endif
+#ifdef ESP32
         double d = tickPrevTime;
+#endif
         if (pCV->pTAppCore->pVarDeltaTimeSystem)
             pCV->pTAppCore->pVarDeltaTimeSystem->SetDataSrc(nullptr, d);
 
@@ -134,14 +340,35 @@ void TNetFsa::OnIdleSYS(CVarSetting *pCV)
     }
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 //===================================================================
 //                                                           DispInit
 //===================================================================
 void TNetFsa::Init(long *idleCount)
 {
- SaveCountDispMain= idleCount;
- CountDispMain = *idleCount;
- pid_task = new PID[len_pid];
+    SaveCountDispMain= idleCount;
+    CountDispMain = *idleCount;
+    pid_task = new PID[len_pid];
+//    simple_timer.start();
+//	SimpleTimer	s_timer;
+//    s_timer.start();
+//    std::this_thread::sleep_for(std::chrono::milliseconds(500));
+
+//    std::cout << "Elapsed: " << s_timer.elapsed() << " ms" << std::endl;    
+//    std::cout << "Elapsed: " << simple_timer.elapsed() << " ms" << std::endl;    
 }
 //===================================================================
 //                                                           DispMain
@@ -162,9 +389,9 @@ void TNetFsa::PerformanceQuantum()
         dispcY(list_0task);
         dispcNewSt(list_0task);
 
-//        dispcX(list_1task);
-//        dispcY(list_1task);
-//        dispcNewSt(list_1task);
+        dispcX(list_1task);
+        dispcY(list_1task);
+        dispcNewSt(list_1task);
 
 //        dispcX(list_2task);
 //        dispcY(list_2task);
@@ -173,6 +400,74 @@ void TNetFsa::PerformanceQuantum()
     }
     CountDispMain= *SaveCountDispMain;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 //===================================================================
 //        							SetQuantum, GetQuantum
 //===================================================================
@@ -198,6 +493,11 @@ void TNetFsa::dispcX (TASK &lst_tsk)
 {
     cur_task = lst_tsk.flink;
     while (cur_task != &lst_tsk ) {
+        string strNameNET = cur_task->pNetFsa->strName;
+        string strNameWSP;
+        if (strNameNET=="InitFsaWorld") {
+            strNameWSP = cur_task->pFsaAppl->FGetNameFsa();
+        }
         if (!cur_task->bCancel&&!cur_task->pid->stop) {
             if (cur_task->lSleep == cur_task->lCountSleep) {
                 cur_wsp = cur_task->w_bl;
@@ -215,10 +515,19 @@ void TNetFsa::dispcX (TASK &lst_tsk)
     }
 
 }
+
+
+
+
 void TNetFsa::dispcY (TASK &lst_tsk)
 {
     cur_task= lst_tsk.flink;
     while (cur_task != &lst_tsk) {
+        string strNameNET = cur_task->pNetFsa->strName;
+        string strNameWSP;
+        if (strNameNET=="InitFsaWorld") {
+            strNameWSP = cur_task->pFsaAppl->FGetNameFsa();
+        }
         cur_wsp = cur_task->w_bl;
         if (!cur_task->bCancel&&!cur_task->pid->stop) {
             if (cur_task->lSleep == cur_task->lCountSleep) {
@@ -242,6 +551,26 @@ void TNetFsa::dispcY (TASK &lst_tsk)
     }
 
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void TNetFsa::dispcNewSt (TASK &lst_tsk)
 {
     // ���������� ����� ������� ���������
@@ -401,6 +730,11 @@ void TNetFsa::dispcNewSt (TASK &lst_tsk)
         }
 
 }
+
+
+
+
+
 long TNetFsa::GetNumberOfTasks(long *lActive)
 {
     long nAllTask=0;
@@ -440,6 +774,7 @@ long TNetFsa::GetNumberOfTasks(long *lActive)
     *lActive = nActiveTask;
     return nAllTask;
 }
+
 //===================================================================
 //                                                          stop_task
 //===================================================================
@@ -665,6 +1000,26 @@ void TNetFsa::ResetTasks() {
 
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 LFsaAppl* TNetFsa::TGetPointerProcess(string strName, int *pri)
 {
     TASK *cur_task = list_0task.flink;
@@ -764,6 +1119,29 @@ void TNetFsa::UpdateVariable()
     }
 //    ((TAppProcesses*)pTAppCore)->pTAppDrv->pSetVarRead->;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // ��������/���������� ������ ��� ���������� ��������� ����������� ������������
 bool TNetFsa::TCreationOfLinksForVariables()
 {
@@ -776,6 +1154,70 @@ bool TNetFsa::TCreationOfLinksForVariables()
     }
     return bRet;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 WSP* TNetFsa::GetPointerToCurWSP()
 {
@@ -790,13 +1232,3 @@ double TNetFsa::SetDeltaTime(double d) {
 }
 
 double TNetFsa::GetDeltaTime() { return dDeltaTime; }
-
-void LFsaAppl::FUpdateVariable()
-{
-    TIteratorLocVar next= pCSetLocVar->pArray->begin();
-    while (next!=pCSetLocVar->pArray->end()) {
-        CVar* pVar = &(*next);
-        pVar->UpdateVariable();
-        next++;
-    }
-}

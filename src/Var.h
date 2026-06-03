@@ -68,7 +68,7 @@ public:
     double GetDataSrc(LFsaAppl *pLFA = nullptr);
 //
     string SetDataSrc(LFsaAppl *pLFA, string strS, LFsaAppl *pLWriter);		// ������, �����, ��� �� �����
-    string strGetDataSrc(LFsaAppl *pLFA = nullptr);
+    string strGetDataSrc();
     double* GetArrayDataSrc();
 //
     bool operator==(const CVar &var) const;

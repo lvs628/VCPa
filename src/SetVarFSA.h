@@ -6,6 +6,7 @@ using namespace std;
 #include "VarFSA.h"
 #include "SetVar.h"
 
+class TNetFsa;
 class TAppCore;
 class CSetVarFSA :
 	public CSetVar
@@ -15,7 +16,7 @@ public:
     CSetVarFSA(TAppCore *pInfo, string strNam);
 	~CSetVarFSA(void);
 	LFsaAppl* GetAddressFsa(string strNam);
-	void UpdateLinks(string name, int nT);
+//	void UpdateLinks(string name, int nT);
 	void CreateProcesses();
     void CreateLink();
 	bool CreateLink(TNetFsa *pNet, CVarFSA &var);

@@ -47,7 +47,7 @@ CVarFSA::CVarFSA(const CVarFSA& var)
     bIfCreateProcess = var.bIfCreateProcess;
     bIfCreate	= var.bIfCreate;
     bRemoteVariable = var.bRemoteVariable;
-    pLFsaAppl	= nullptr;
+    pLFsaAppl       = var.pLFsaAppl;
     itrCVarFsaObject = nullptr;
     strListLocalVar = var.strListLocalVar;
     pCurLFsaAppl	= var.pCurLFsaAppl;
@@ -106,11 +106,11 @@ bool CVarFSA::LoadFsa(LFsaAppl*pLFsa)
 			TNetFsa *pTNetFsa = pTAppCore->pCArrayNetFsa->GetAdressNetFsa(strNameNetFsa);
 			if (pTNetFsa&&bIfLoad) {
 //				pLFsa->FSetNameFsa(strNameFsa);	// �������, �.�. ���� �������� �� ���������� ����
-                pLFsa->FLoad(pTNetFsa, strNameFsaProcess, nPriority, true, this);
-                pLFsa->pTAppCore = pTAppCore;
+                                pLFsa->FLoad(pTNetFsa, strNameFsaProcess, nPriority, true, this);
 				pLFsa->FSetSleep(lSleep);
 				if (bStop) pLFsa->FStop();
 				pTNetFsa->go_task();
+                pLFsa->FInit();
 				if (pLFsa->pLFsaHdr) {
 					// ������� ��� ���������� ���������� � ���������� �������� � ������� � � ���������
 					pLFsa->pLFsaHdr->strNameCVarFSA = strName;
@@ -131,8 +131,8 @@ void CVarFSA::MoveToVar(string& Str)
 {
     LConvStr Cmnd(Str);
     strName		= string(Cmnd);
-    strNameFsa	= strName;
-    strNameFsaProcess	= strName;
+    strNameFsa	= string(Cmnd);
+    strNameFsaProcess	= string(Cmnd);
     nPriority	= Cmnd;
     bStop		= Cmnd;
     lSleep		= Cmnd;
@@ -201,57 +201,46 @@ string CVarFSA::GetNameProcess()
 bool CVarFSA::CreateProcessFSA()
 {
     LFsaAppl *pFsa = nullptr;
-	if (!pLFsaAppl) {
-		LFsaAppl *p = GetAddress();
-		if (!p&&bIfCreateProcess) {
-                pFsa = pLFsaSrcClass;
-                if (!pFsa) {
-                    // еще нет автоматного объекта с запрошенным именем
-                    bIfCreate = false;
-                    return false;
-                }
-                else {
-                    // адрес получен с помощью определенного метода Create
-                    bIfCreate = true;
-                }
-                if (pFsa) {
-                    LoadFsa(pFsa);
-                    if (pFsa->pLFsaHdr) {
-                        if (!strListLocalVar.empty()) {
-                            pFsa->pCSetLocVar->CreateArrayVariables(pFsa, strListLocalVar);
-                            pFsa->LFsaAppl::FCreationOfLinksForVariables();
-                        }
-                        else {
-                            pFsa->pCSetLocVar->CreateArrayVariables(pFsa, strListLocalVar);
-                            pFsa->LFsaAppl::FCreationOfLinksForVariables();
-                        }
-                        pFsa->pVarPrmProc = pFsa->GetPtrParameters();
-                        if (!pFsa->pVarPrmProc) {
-                            pFsa->pVarPrmProc =  pFsa->GreateParameters();
-                        }
-                        pFsa->FInit();
+    if (bIfCreateProcess) {
+        // адрес получен с помощью определенного метода Create
+        pFsa = pLFsaAppl;
+            bIfCreate = true;
+            if (pFsa) {
+                LoadFsa(pFsa);
+                if (pFsa->pLFsaHdr) {
+                    if (!strListLocalVar.empty()) {
+                        pFsa->pCSetLocVar->CreateArrayVariables(pFsa, strListLocalVar);
+                        pFsa->LFsaAppl::FCreationOfLinksForVariables();
                     }
-                    pFsa->pCVarFSA = this;
-                    pFsa->pTAppCore = this->pTAppCore;
-                    if (!(bIfCreateProcess && bIfLoad)) {
-                        if (!strListLocalVar.empty()) {
-                            pFsa->pCSetLocVar->CreateArrayVariables(pFsa, strListLocalVar);
-                            pFsa->LFsaAppl::FCreationOfLinksForVariables();
-                        }
-                        pFsa->pVarPrmProc = pFsa->GetPtrParameters();
-                        if (!pFsa->pVarPrmProc) {
-                            pFsa->pVarPrmProc =  pFsa->GreateParameters();
-                        }
-                        pFsa->FInit();
+                    else {
+                        pFsa->pCSetLocVar->CreateArrayVariables(pFsa, strListLocalVar);
+                        pFsa->LFsaAppl::FCreationOfLinksForVariables();
                     }
-                    pLFsaAppl = pFsa;
-                    return true;
-            }
-            return false;
+                    pFsa->pVarPrmProc = pFsa->GetPtrParameters();
+                    if (!pFsa->pVarPrmProc) {
+                        pFsa->pVarPrmProc =  pFsa->GreateParameters();
+                    }
+                    pFsa->FInit();
+                }
+                pFsa->pCVarFSA = this;
+                pFsa->pTAppCore = this->pTAppCore;
+                if (!(bIfCreateProcess && bIfLoad)) {
+                    if (!strListLocalVar.empty()) {
+                        pFsa->pCSetLocVar->CreateArrayVariables(pFsa, strListLocalVar);
+                        pFsa->LFsaAppl::FCreationOfLinksForVariables();
+                    }
+                    pFsa->pVarPrmProc = pFsa->GetPtrParameters();
+                    if (!pFsa->pVarPrmProc) {
+                        pFsa->pVarPrmProc =  pFsa->GreateParameters();
+                    }
+                    pFsa->FInit();
+                }
+                pLFsaAppl = pFsa;
+                return true;
         }
         return false;
     }
-    return true;
+    return false;
 }
 
 void CVarFSA::SetPtrToSrcClass(LFsaAppl *pL)

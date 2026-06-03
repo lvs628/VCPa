@@ -160,10 +160,15 @@ void  WSP::y()
     if ( arc_t->pArcSource->ulMy ) {
 //        printf("p2-%o&m-%o=r-%o> \n", pFsaAppl->p2pck, arc_t->ulMaskX, arc_t->ulRegisterX);
         mask= arc_t->pArcSource->ulMy;
+        string strX = arc_t->pArcSource->szMX;
+        string strY = arc_t->pArcSource->szMY;
+        string strSt1 = arc_t->pArcSource->szSt1;
+        string strSt2 = arc_t->pArcSource->szSt2;
         ffs(&mask, &baza);
 //		bbsc (baza, &mask);
         mask &=~(pbitw[baza]);
         (pFsaAppl->*ady[baza])();
+        string strName = pFsaAppl->strNameVarFsaNew;
         while( !ffs(&mask, &baza) ) {
 //			bbsc (baza, &mask);
             mask &=~(pbitw[baza]);

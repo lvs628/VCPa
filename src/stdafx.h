@@ -15,7 +15,10 @@ using namespace std;
 #include "SetVarSetting.h"
 #include "netfsa.h"
 #include "ArrayNetFsa.h"
-
+#include "SetVarFSA.h"
+#include "SetVarPrmProc.h"
+//#include <QString>
+//#include <QDebug>
 extern string itoa(int n);
 
 #endif

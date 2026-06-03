@@ -1,6 +1,4 @@
 #pragma once
-#include "SetVarSetting.h"
-#include "netfsa.h"
 #include "TAppVar.h"
 #include "deffsaprc.h"
 
@@ -12,17 +10,18 @@ public:
 	CLocVar* InsertVar(CVar* pVar, LFsaAppl *pL=NULL);
 	CLocVar* ReplaceVar(CVar* pVar, LFsaAppl *pL=NULL);
 	CLocVar* DeleteVar(const char* nam, LFsaAppl *pL=NULL);
-	CLocVar* GetAddressVar(const char* nam, LFsaAppl *pL=NULL);
+	CLocVar* GetAddressVar(const char* nam, LFsaAppl *pL=NULL);		// �������� ������ �� ���������� nam
 	bool LinkVar();
 	TAppProcesses(void);
 	~TAppProcesses(void);
     int LoadConfig();
     virtual bool LoadConfiguration(void);
+//    LFsaAppl* arLibraryFsa[100];
 };
 
 union ucrc {
     _int16 uiValue;
-    unsigned char ucCRC[2];
+    unsigned char ucCRC[2];				// ����� CRC 0,1
 };
 
 union fl {
@@ -40,7 +39,9 @@ union fint {
     unsigned char ach[2];
     int d;
 };
+
 extern TAppProcesses *pTAppProcesses;
 TAppProcesses* VCPaCore_init();
+void VCPaCore_delete();
 void VCPaCore_TimerEvent(int nId);
-void LoadingFsaProsesses();
+

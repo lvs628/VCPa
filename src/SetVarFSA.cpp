@@ -190,6 +190,7 @@ LFsaAppl* CSetVarFSA::GetAddressFsa(string strNam)
 
 }
 
+/*
 void CSetVarFSA::UpdateLinks(string name, int nT)
 {
 	CIteratorVarFSA next=pArray->begin();
@@ -207,6 +208,7 @@ void CSetVarFSA::UpdateLinks(string name, int nT)
 		next++;
 	}
 }
+*/
 
 void CSetVarFSA::SetSaveSet(bool b) 
 {

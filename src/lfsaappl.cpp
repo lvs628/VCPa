@@ -215,10 +215,11 @@ CLocVar* LFsaAppl::CreateLocVar(string namVar, unsigned int unType, string strCo
     return pCLocVar;
 }
 //	установка/сброс блокировки определенным процессом
-bool	LFsaAppl::FSetLocking(bool bSet, LFsaAppl *pOwner, string strNameVar)
-{
-    return false;
-}
+//bool	LFsaAppl::FSetLocking(bool bSet, LFsaAppl *pOwner, string strNameVar)
+//{
+//    bool b =  bSet;
+//    return false;
+//}
 
 string	LFsaAppl::FGetNameVarFSA() const
 {
@@ -340,18 +341,28 @@ TASK* LFsaAppl::FGetTask()
     return nullptr;
 }
 
-TNetFsa* LFsaAppl::GetPointerToNet()
+TNetFsa* LFsaAppl::GetPointerToNet(string str)
 {
-    return pTNetFsa;
+    if (str != "") {
+        TNetFsa *pNet = nullptr;
+        if (pTAppCore)
+            pNet = pTAppCore->GetAdressNetFsa(str);
+        return pNet;
+    }
+    else {
+        return pTNetFsa;
+    }
 }
 
+/*
 bool LFsaAppl::FUpdateLinks(string name, int nT) {
     if (name == "") return true;
     if (name == nameFsa) return true;
     return false;
 };
+*/
 
-LFsaAppl* LFsaAppl::Create(CVarFSA *pCVF) { return new LFsaAppl(pTBL, nameFsa, pCVarFSA); };
+//LFsaAppl* LFsaAppl::Create(CVarFSA *pCVF) { return new LFsaAppl(pTBL, nameFsa, pCVarFSA); };
 
 void LFsaAppl::FResetActions() {
     bIfLoad = false;
@@ -367,8 +378,10 @@ void LFsaAppl::FResetActions() {
 void  LFsaAppl::FStop()
 {
     TASK *pTask = FGetTask();
-    TNetFsa* pNet = GetPointerToNet();
-    pNet->StopTask(pTask);
+    if (pTask) {
+        TNetFsa* pNet = GetPointerToNet();
+        pNet->StopTask(pTask);
+    }
     return;
 
     if (pWSP) {
@@ -611,6 +624,7 @@ TASK*  LFsaAppl::FLoad (TNetFsa *NetFsa, string strProc, int pri, bool bYes, CVa
 //                n = NetFsa->ArrayILFsaAppl.size();
             }
         }
+        FInit();
         return pT;
     }
     else return nullptr;
@@ -794,3 +808,90 @@ string	LFsaAppl::FGetStateUp()
         return "";
 }
 
+//===================================================================
+//									                       FSetName
+//===================================================================
+// Внимание! FSetName вызывать после создания задачи, т.е. после CALTSK.
+void  LFsaAppl::FSetNameFsa(const string szName)
+{
+    LFsaAppl* l= (LFsaAppl*)04; if (this ==l) return;
+    nameFsa= szName;
+}
+
+void LFsaAppl::FUpdateVariable()
+{
+    TIteratorLocVar next= pCSetLocVar->pArray->begin();
+    while (next!=pCSetLocVar->pArray->end()) {
+        CVar* pVar = &(*next);
+        pVar->UpdateVariable();
+        next++;
+    }
+}
+
+LFsaAppl* LFsaAppl::FGetPtrFsaAppl(string strNameVarFSA)
+{
+    LFsaAppl *pL = pTAppCore->pSetVarFSA->GetAddressFsa(strNameVarFSA);
+    return pL;
+}
+
+// переменная без точки в имени будет найдена среди глобальных и локальных переменных
+// при этом приоритет отдается имени глобальной переменной при указании имени без точки
+// если приоритет необходимо изменить, то имя переменной нужно указать, явно указав точку в начале имени
+CLocVar* LFsaAppl::GetAddressVar(string nam)
+{
+//    return nullptr;
+//*
+    string strNameVar = string(nam);
+    int nPosPoint=0;
+    nPosPoint= int(strNameVar.find_first_of("."));
+    CLocVar *pCLocVar = nullptr;
+    if (nPosPoint<0 || (nPosPoint == 0 && strNameVar.length() >1)) {
+        if (nPosPoint == 0) {
+            strNameVar.erase(0,1);
+            return pCSetLocVar->GetAddressVar(strNameVar);
+        }
+        else if (nPosPoint<0) {
+            pCLocVar = pTAppCore->GetAddressVar(strNameVar.c_str(), nullptr);
+            if (pCLocVar == nullptr)
+                return pCSetLocVar->GetAddressVar(strNameVar);
+            else
+                return pCLocVar;
+        }
+        return nullptr;
+//        return pCSetLocVar->GetAddressVar(strNameVar);
+//		else if (nPosPoint<0)
+//			return pTAppCore->GetAddressVar(strNameVar.c_str(), 0);
+//		return nullptr;
+    }
+    else {
+        if (nPosPoint) {
+            char ach[255];
+            memset(ach,'\0',sizeof(ach));
+            strNameVar.copy(ach,uint(nPosPoint),0);
+            string strNameVarFSA = string(ach);
+            LFsaAppl *pL=nullptr;
+            CVarFSA *pV = pTAppCore->GetAddressVarFSA(strNameVarFSA);
+            if (pV) {
+                memset(ach,'\0',sizeof(ach));
+                int n = int(strNameVar.length()) - nPosPoint;
+                strNameVar.copy(ach, uint(n), uint(nPosPoint+1));
+                string strNameVar = string(ach);
+                pL = pV->pLFsaAppl;
+                if (pL) {
+                    pCLocVar = pL->pCSetLocVar->GetAddressVar(strNameVar);
+                    if (pCLocVar) {
+                        if (!pCLocVar->pLFsaAppl) {
+                            pCLocVar->pLFsaAppl = pL;
+                            TNetFsa *pNet = pTAppCore->pCArrayNetFsa->GetNetFsa(pV->strNameNetFsa, "");
+                            pCLocVar->pTNetFsa = pNet;
+                        }
+                    }
+                    return static_cast<CLocVar*>(pCLocVar);
+                }
+                return nullptr;
+            }
+        }
+        return pCSetLocVar->GetAddressVar(nam);
+    }
+//*/
+}

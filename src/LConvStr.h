@@ -28,7 +28,8 @@ public:
 	bool operator !();
 private:
     string	*Str;
-    char ach[1024];
+//    char ach[1024];
+    char ach[512];
     string	strSav;
 protected:
 	bool Parse();

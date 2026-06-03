@@ -7,6 +7,7 @@
 #include <list>
 #include <string>
 using namespace std;
+#include "SimpleTimer.h"
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 //                         NetFsa
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -59,6 +60,8 @@ public:
 	WSP	*GetPointerToCurWSP();
     void    ResetTasks();
     CVarSetting	*pCVarSetting{nullptr};
+	SimpleTimer	simple_timer;
+	SimpleTimer	s_timer;
  private:
     void OnIdleSYS(CVarSetting *pCV);
     void dispc (TASK&);
@@ -96,5 +99,6 @@ public:
     long 	MyCount{0};
 	long* 	SaveCountDispMain;
     TAppCore	*pTAppCore{nullptr};
+	int64_t tStartTime;
 };
 #endif

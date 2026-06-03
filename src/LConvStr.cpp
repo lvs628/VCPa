@@ -19,10 +19,10 @@ LConvStr::LConvStr()
 
 LConvStr::LConvStr(string& str)
 {
-#if defined (ARDUINO_ARCH_ESP32)    
-	if (str.length() > sizeof(ach))
-		Serial.println("LConvStr: Long string!");
-#endif    
+#if defined (ARDUINO_ARCH_ESP32)
+    if (str.length() > sizeof(ach))
+        Serial.println("LConvStr: Long string!");
+#endif
 	Str = &str; strSep =";";
 	strSav= str;
 }

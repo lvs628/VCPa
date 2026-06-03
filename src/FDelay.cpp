@@ -33,6 +33,7 @@ CFDelay::CFDelay(long lD, LFsaAppl *pL):LFsaAppl(DelayTBL, "CFDelay", nullptr)
     dT = pLFsaAppl->pTAppCore->pCVarSetting->dDeltaTime;
     if (dT>0) {
         nAccount = lD/dT;
+//        nAccount = lD;
     }
 }
 

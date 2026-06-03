@@ -8,8 +8,9 @@ public:
 		nSumRight = 0;
 		nLength = 0; 
 		pnBegin = &aFilter[0];
-		pnEnd = &aFilter[501];
-		pnCurN = pnBegin;
+//        pnEnd = &aFilter[501];
+        pnEnd = &aFilter[101];
+        pnCurN = pnBegin;
 		int i=0;
 		while (pnCurN<=pnEnd) { 
 			*pnCurN = 0; pnCurN++;
@@ -17,8 +18,9 @@ public:
 		}
 		pnCurN = pnBegin;
 	}
-	double aFilter[501];
-	void Put(double &d, int n, bool bType);
+//    double aFilter[501];
+    double aFilter[101];
+    void Put(double &d, int n, bool bType);
 	double Get(int n, bool bType);
 	int nLength;				// ����� �������
 	double *pnBegin;			// ��������� �� ������

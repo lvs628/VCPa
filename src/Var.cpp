@@ -194,8 +194,8 @@ bool CVar::SetLocking(bool bSet, LFsaAppl *pOwner) {
             pLFsaOwner = nullptr;
         }
         // ���� ������� ������� ������������ ����������, �� ����������� �����, ��������������� ���� ��������� (������ �� ���������� ����������)
-        if (pOwner&&!bSet)
-            pOwner->FSetLocking(bSet, pOwner, strName);
+//        if (pOwner&&!bSet)
+//            pOwner->FSetLocking(bSet, pOwner, strName);
         return true;
     }
     else {
@@ -636,7 +636,7 @@ string CVar::SetDataSrc(LFsaAppl *pLFA, string d, LFsaAppl *pLWriter)
         return strTmp;
 }
 
-string CVar::strGetDataSrc(LFsaAppl *pLFA)
+string CVar::strGetDataSrc()
 {
         bUsed	|= true;
         if (unTypeVar==4) {

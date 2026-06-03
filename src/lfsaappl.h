@@ -7,7 +7,6 @@ using namespace std;
 
 #include "task.h"
 #include "LFsaHdr.h"
-class TAppProcesses;
 #include "clocvar.h"
 #include "VarFSA.h"
 
@@ -49,6 +48,7 @@ class LArc;
 class LFsaAppl:public fs_tbl, public fs_dbg  
 {
 public:
+    LFsaAppl*		FGetPtrFsaAppl(string strNameVarFSA);
     bool			FDbgSetViewArc(bool b);
     virtual string	FDbgViewArc(UINT id = 29003);
     bool			FIsActiveParDelay();
@@ -60,14 +60,14 @@ public:
     int				FGetRange();
     virtual string	FDbgViewState(UINT id = 29003);
     void			FUpdateVariable();                                      // обновить локальные переменные
-    virtual bool	FUpdateLinks(string name, int nT);				// отредактировать связи процесса (имя процесса, тип редакции)
-    virtual bool	FSetLocking(bool bSet, LFsaAppl *pOwner, string strNameVar);			//	установка/сброс блокировки определенным процессом
+//    virtual bool	FUpdateLinks(string name, int nT);				// отредактировать связи процесса (имя процесса, тип редакции)
+//    virtual bool	FSetLocking(bool bSet, LFsaAppl *pOwner, string strNameVar);			//	установка/сброс блокировки определенным процессом
     virtual bool	FCreationOfLinksForVariables();					// создание ссылок для переменных процесса
     virtual bool	FInit();
-    virtual LFsaAppl* Create(CVarFSA *pCVF);
+//    virtual LFsaAppl* Create(CVarFSA *pCVF);
     LFsaAppl();
     LFsaAppl(LArc* aT, string name, CVarFSA *pCVF=nullptr);
-    ~LFsaAppl();
+    virtual ~LFsaAppl();
     int virtual x1();   int virtual x2();   int virtual x3();
     int virtual x4();   int virtual x5();   int virtual x6();
     int virtual x7();   int virtual x8();   int virtual x9();
@@ -104,7 +104,7 @@ public:
     bool	FIfStop();
     TASK*	FLoad(TNetFsa *NetFsa, string strProc, int pri=1, bool bNot=false, CVarFSA *pVar=nullptr);
     TASK*	FGetTask();
-    TNetFsa*	GetPointerToNet();
+    TNetFsa*	GetPointerToNet(string str = "");
     virtual string	FGetState(int nNum=-1);
     void virtual FResetActions();
     string	FGetNameProcess() const;
@@ -119,6 +119,8 @@ public:
     void	FSetSleep(long lS);
     long	FGetSleep();
     string	FGetStateUp();
+    void	FSetNameFsa(const string nam);
+    CLocVar*    GetAddressVar(string nam);
 
     string      strCurrentArc;
     int nState{0}, nTmpState{0};
@@ -162,6 +164,7 @@ public:
     CFDelay		*pParFDelay;
     CFDelay		*pCFDelay;
     bool        bIfRunThread{false};
+//private:
     bool bIfReset{false};
     unsigned long p2pck;
     string		strOk;
