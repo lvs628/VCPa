@@ -11,9 +11,9 @@ SensorLevel *pSensorLevel2{nullptr};                             // ссылка
 void LoadingFsaProsesses() {
 #if defined(IF_SENSOR_1)
 // создание процесса 1
-    pSensorLevel = new SensorLevel("sensor1");                  
+    pSensorLevel = new SensorLevel("SensorLevel");                  
 // создание описателя процесса (автоматная переменная)
-    string vFSA1 = "sensor1;0;0;0;0;InitFsaWorld;1;1";
+    string vFSA1 = "sensor1;SensorLevel;sensor1;0;0;0;0;InitFsaWorld;1;1";
     static CVarFSA var1(pTAppProcesses,vFSA1);
 // загрузка процесса:
 //  - выбираем процессу индекс (ячейку) массива процессов
@@ -25,9 +25,10 @@ void LoadingFsaProsesses() {
     pSensorLevel->nDelay = 0;
 #else
 // устанавливаем параметр задержки процесу   
-    pSensorLevel->nDelay = 2000;
+//    pSensorLevel->nDelay = 2000;
+    pSensorLevel->nDelay = 200;
 // увеличение длительность такта процесса в 10 раз  (t1*t2=100мсек)  
-    pSensorLevel->FSetSleep(11);        // t2=110                                
+//    pSensorLevel->FSetSleep(11);        // t2=110                                
 #endif    
 #endif    
 #if defined(IF_SENSOR_2)

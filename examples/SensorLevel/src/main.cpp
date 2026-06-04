@@ -1,8 +1,10 @@
 #include "Config.h"
+#include "stdafx.h"
 #include <Arduino.h>
 #if defined(IF_USING_FSM)
 #include <TAppProcesses.h>        // ядро интерпретации автоматов
 #endif
+void LoadingFsaProsesses();
 void setup() {
   // Инициализация последовательного порта
   Serial.begin(115200); Serial.println();
