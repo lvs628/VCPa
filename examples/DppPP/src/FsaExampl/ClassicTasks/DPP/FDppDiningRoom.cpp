@@ -38,8 +38,8 @@ bool FDppDiningRoom::FCreationOfLinksForVariables() {
     nOperation = pVarOp->GetDataSrc();
 
     string str;
-//    cstrConfBricks = "1,5,4,15,66,";
-    cstrConfBricks = "1,6,15,4,5,2,7,3,9,14,10,11,8,13,12,";
+    cstrConfBricks = "1,5,4,15,66,";
+//    cstrConfBricks = "1,6,15,4,5,2,7,3,9,14,10,11,8,13,12,";
     IArrayDppPhil.clear();
     vintVectorOfBricks.clear();
     if (pFDppWriteStates) { delete pFDppWriteStates; pFDppWriteStates = nullptr; }

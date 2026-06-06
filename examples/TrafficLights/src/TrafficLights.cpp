@@ -10,10 +10,8 @@ bool demo = true;
 
 #if defined (IF_CONNECT_WIFI)
 // Настройки WiFi - ЗАМЕНИТЕ НА ВАШИ
-const char* ssid = "DIR-620";        
-const char* password = "123454321";
-//const char* ssid = "Your_SSID";
-//const char* password = "Your_PASSWORD";
+const char* ssid = "Your_SSID";
+const char* password = "Your_PASSWORD";
 #endif
 
 long lTheNumberOfTheCurrentFrame = 0;
