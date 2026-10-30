@@ -18,6 +18,7 @@ CVarSetting::CVarSetting()
     bIfShadowVariable	= false;
     bIfStopAllTasks		= false;
     strNetFsaDefault	= "";		// имя переменной пространства по умолчанию
+    bIfStepByStep		= false;
 }
 
 CVarSetting::CVarSetting(const CVarSetting& var)
@@ -31,6 +32,7 @@ CVarSetting::CVarSetting(const CVarSetting& var)
     bIfShadowVariable	= var.bIfShadowVariable;
     bIfStopAllTasks		= var.bIfStopAllTasks;
     strNetFsaDefault	= var.strNetFsaDefault;		// имя переменной пространства по умолчанию
+    bIfStepByStep		= var.bIfStepByStep;
 }
 
 CVarSetting::CVarSetting(TAppCore *pPr)
@@ -44,6 +46,7 @@ CVarSetting::CVarSetting(TAppCore *pPr)
 	bIfShadowVariable	= false;
 	bIfStopAllTasks		= false;
     strNetFsaDefault	= "";		// имя переменной пространства по умолчанию
+    bIfStepByStep		= false;
 }
 
 CVarSetting::CVarSetting(TAppCore *pPr, string &nam)
@@ -73,6 +76,7 @@ bool CVarSetting::IfEqu(CVarSetting& var)
 	if (bIfShadowVariable!=var.bIfShadowVariable) return false;
 	if (bIfStopAllTasks!=var.bIfStopAllTasks) return false;
 	if (strNetFsaDefault!=var.strNetFsaDefault) return false;
+    if (bIfStepByStep!=var.bIfStepByStep) return false;
     return true;
 }
 
@@ -92,6 +96,7 @@ void CVarSetting::MoveToVar(string &Str)
     bIfShadowVariable	= stoi(strList[4]);	// 11- "теневой" режим работы данных
     bIfStopAllTasks		= stoi(strList[5]);	// 14- признак останова всех задач "автоматного пространства"
     strNetFsaDefault	= strList[6];			// 17- имя переменной пространства по умолчанию
+    bIfStepByStep		= stoi(strList[7]);			// 18- пошаговый (step-by-step) режим работы
 }
 
 int CVarSetting::operator==(const CVarSetting &var) const	

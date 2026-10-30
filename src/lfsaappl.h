@@ -10,6 +10,7 @@ using namespace std;
 #include "clocvar.h"
 #include "VarFSA.h"
 
+class TVarRead;
 class CVarPrmProc;
 class LFsaAppl;
 typedef int(LFsaAppl::*FncClassX)();
@@ -94,6 +95,7 @@ public:
     void virtual y32(){}
 
     CLocVar*    CreateLocVar(string namVar, unsigned int unType, string strComment, bool bSave=true, string strInit="", string strNameNetFsa="");
+    TVarRead*   CreateGlbVar(string namVar, unsigned int unType, string strComment, bool bSave=true, string strInit="", string strNameNetFsa="", bool bSerial=false);
     void virtual run();
     void    FSetMoore(bool b=true);
     string	FGetNameFsa() const;

@@ -7,7 +7,8 @@
 #include <list>
 #include <string>
 using namespace std;
-#include "SimpleTimer.h"
+#include "ctime.h"
+
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 //                         NetFsa
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -23,9 +24,15 @@ class TNetFsa
  public:
 	CArithmeticMean	ArithmeticMeanTime;
     bool bSynch{false};
-    long tickT0{0};
-    long t1{0};
+//    long tickT0{0};
+#ifdef _WIN32
+    CTime tickT0;
+    CTime tickPrevTime;
+#endif
+#ifdef ESP32
     long tickPrevTime{0};
+#endif
+    long t1{0};
     double	dDeltaTime{0};
     double	dAmbiguity{0};							// погрешность
     double	dCountDeltaTime{0};
@@ -60,8 +67,6 @@ public:
 	WSP	*GetPointerToCurWSP();
     void    ResetTasks();
     CVarSetting	*pCVarSetting{nullptr};
-	SimpleTimer	simple_timer;
-	SimpleTimer	s_timer;
  private:
     void OnIdleSYS(CVarSetting *pCV);
     void dispc (TASK&);
@@ -99,6 +104,5 @@ public:
     long 	MyCount{0};
 	long* 	SaveCountDispMain;
     TAppCore	*pTAppCore{nullptr};
-	int64_t tStartTime;
 };
 #endif

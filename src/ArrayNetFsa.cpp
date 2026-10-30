@@ -14,11 +14,11 @@ CArrayNetFsa::CArrayNetFsa(TAppCore *pCore)
 
 CArrayNetFsa::~CArrayNetFsa()
 {
-//    TPIteratorNetFsa PIteratorNetFsa;
-    PIteratorNetFsa = PArrayNetFsa.begin();
+    TIIteratorNetFsa IIteratorNetFsa;
+    IIteratorNetFsa = IArrayNetFsa.begin();
 
-    while (PIteratorNetFsa != PArrayNetFsa.end()) {
-        TNetFsa* pNet = *PIteratorNetFsa++;
+    while (IIteratorNetFsa != IArrayNetFsa.end()) {
+        TNetFsa* pNet = *IIteratorNetFsa++;
         string strName = pNet->strName;
         delete pNet;
         }
@@ -28,13 +28,17 @@ CArrayNetFsa::~CArrayNetFsa()
 
 void CArrayNetFsa::ResetTasks() {
     pTAppCore->llVCPaSystemTime = 0;
-//$    pTAppCore->tk0.restart();
-//    TPIteratorNetFsa PIteratorNetFsa;
-    PIteratorNetFsa = PArrayNetFsa.begin();
+#ifdef _WIN32
+    pTAppCore->tk0.restart();
+#endif    
+    TIIteratorNetFsa IIteratorNetFsa;
+    int n = IArrayNetFsa.size();
+    IIteratorNetFsa = IArrayNetFsa.begin();
 
-    while (PIteratorNetFsa != PArrayNetFsa.end()) {
-        TNetFsa* pNet = *PIteratorNetFsa++;
+    while (IIteratorNetFsa != IArrayNetFsa.end()) {
+        TNetFsa* pNet = *IIteratorNetFsa;
         pNet->ResetTasks();
+        IIteratorNetFsa++;
     }
 
 }
@@ -47,7 +51,7 @@ TNetFsa* CArrayNetFsa::GetNetFsa(string strName, string strConfig)
     pNet = GetAdressNetFsa(strName);
     if (!pNet) {
         pNet = new TNetFsa(this, strName);
-        PArrayNetFsa.push_back(pNet);
+        IArrayNetFsa.push_back(pNet);
     }
     return pNet;
 }
@@ -83,10 +87,10 @@ bool CArrayNetFsa::InitNetFsa()
 TNetFsa* CArrayNetFsa::GetAdressNetFsa(string str)
 {
 /*
-    int n = PArrayNetFsa.size();
+    int n = IArrayNetFsa.size();
     if (n) {
         for (int i=0; i<n; i++) {
-            TNetFsa* pNet = PIteratorNetFsa[i];
+            TNetFsa* pNet = IIteratorNetFsa[i];
             if (pNet) {
                 if(pNet->strName == str)
                     return pNet;
@@ -97,10 +101,11 @@ TNetFsa* CArrayNetFsa::GetAdressNetFsa(string str)
     return nullptr;
 */
 //*
-    PIteratorNetFsa = PArrayNetFsa.begin();
+    TIIteratorNetFsa IIteratorNetFsa;         // так не работает
+    IIteratorNetFsa = IArrayNetFsa.begin();
 
-    while (PIteratorNetFsa != PArrayNetFsa.end()) {
-        TNetFsa* pNet = *PIteratorNetFsa++;
+    while (IIteratorNetFsa != IArrayNetFsa.end()) {
+        TNetFsa* pNet = *IIteratorNetFsa++;
         if (pNet->strName==str)
             return pNet;
     }
@@ -110,11 +115,12 @@ TNetFsa* CArrayNetFsa::GetAdressNetFsa(string str)
 // ����� ����������� �������� ������ (str)
 LFsaAppl* CArrayNetFsa::GetAdressFsaAppl(string str, int *pr, TNetFsa **pN)
 {
-    PIteratorNetFsa = PArrayNetFsa.begin();
+    TIIteratorNetFsa IIteratorNetFsa;         // так не работает
+    IIteratorNetFsa = IArrayNetFsa.begin();
     LFsaAppl *pAppl;
 
-    while (PIteratorNetFsa != PArrayNetFsa.end()) {
-        TNetFsa* pNet = *PIteratorNetFsa++;
+    while (IIteratorNetFsa != IArrayNetFsa.end()) {
+        TNetFsa* pNet = *IIteratorNetFsa++;
         int pri;
         pAppl = pNet->TGetPointerProcess(str, &pri);
         if (pAppl) {
@@ -128,11 +134,12 @@ LFsaAppl* CArrayNetFsa::GetAdressFsaAppl(string str, int *pr, TNetFsa **pN)
 
 long CArrayNetFsa::GetNumberOfTasks(long *lAct)
 {
-    PIteratorNetFsa = PArrayNetFsa.begin();
+    TIIteratorNetFsa IIteratorNetFsa;         // так не работает
+    IIteratorNetFsa = IArrayNetFsa.begin();
     lNumberOfTasks = 0;
     lNumberOfActiveTasks = 0;
-    while (PIteratorNetFsa != PArrayNetFsa.end()) {
-        TNetFsa* pNet = *PIteratorNetFsa++;
+    while (IIteratorNetFsa != IArrayNetFsa.end()) {
+        TNetFsa* pNet = *IIteratorNetFsa++;
         long l;
         lNumberOfTasks += pNet->GetNumberOfTasks(&l);
         lNumberOfActiveTasks +=l;

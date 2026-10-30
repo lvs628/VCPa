@@ -4,8 +4,9 @@
 #include <vector>
 using namespace std;
 
-//int64_t millis();
-
+#ifdef _WIN32
+int64_t millis();
+#endif
 vector<string> splitString(const string& input, char delimiter);
 vector<string> splitString(const string& input, const string& delimiter);
 

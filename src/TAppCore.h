@@ -4,6 +4,9 @@
 #include <string>
 using namespace std;
 
+#ifdef _WIN32
+#include <QTime>
+#endif
 #include "Var.h"
 #include "SetVar.h"
 
@@ -47,7 +50,11 @@ public:
     virtual CVar* IterAddressVar(bool begin=true);
     virtual void SetSaveSet(void);
     virtual void ReloadVCPa(void);
-    long         TheTimeReference(void);
+#ifdef _WIN32
+    QTime       TheTimeReference(void);
+#else
+    long        TheTimeReference(void);
+#endif
     void        SetRealTime(bool bValue);
     bool        GetRealTime();
     TAppCore(void);
@@ -71,7 +78,11 @@ public:
     TNetFsa*        pCurrentNetFsa{nullptr};
     int             nIdTimerVCPa{0};
     long long       llVCPaSystemTime{0};
-    long            tk0;
+#ifdef _WIN32
+    QTime            tk0;
+#else
+    long             tk0;
+#endif
 
 private:
     TIteratorIVar	next;

@@ -110,7 +110,7 @@ bool CVarFSA::LoadFsa(LFsaAppl*pLFsa)
 				pLFsa->FSetSleep(lSleep);
 				if (bStop) pLFsa->FStop();
 				pTNetFsa->go_task();
-                pLFsa->FInit();
+//                pLFsa->FInit();
 				if (pLFsa->pLFsaHdr) {
 					// ������� ��� ���������� ���������� � ���������� �������� � ������� � � ���������
 					pLFsa->pLFsaHdr->strNameCVarFSA = strName;

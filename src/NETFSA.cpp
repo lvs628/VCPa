@@ -141,7 +141,6 @@
 //				                   TNetFsa
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-#include <thread>
 TNetFsa::TNetFsa(CArrayNetFsa *pCArray, string str)
 {
     IfStopTask(nullptr);
@@ -180,8 +179,7 @@ TNetFsa::TNetFsa(CArrayNetFsa *pCArray, string str)
     // создать массив для списка указателей на переменные автоманого пространства
     pCSetVar	= new CSetVarNetFsa(pCArrayNetFsa->pTAppCore, "NetFsa_"+strName);
     dAmbiguity = 0;
-    tStartTime = esp_timer_get_time();
- }
+}
 
 TNetFsa::~TNetFsa()
 {
@@ -298,15 +296,13 @@ void TNetFsa::OnIdleSYS(CVarSetting *pCV)
         double dt = dCountDeltaTime * dDeltaTime;
 #endif
 #ifdef ESP32
-        double dDDt = esp_timer_get_time();    // 1 - секунды; 1e3 - миллисекунды; 1e6 - микросекунды
-        double dt = dCountDeltaTime * dDeltaTime*1000;
+        double dDDt = esp_timer_get_time()/1000;    // 1 - секунды; 1e3 - миллисекунды; 1e6 - микросекунды
+        double dt = dCountDeltaTime * dDeltaTime;
 #endif
         if (dDDt>=dt) {
-//            if (pCV->strNameNetFsa == "InitFsaWorld") 
+//            if (pCV->strNameNetFsa == "InitFsaWorld")
 //                Serial.printf("dDDt= %.1f, dt = %.1f\n", llDDt, dt);
             dAmbiguity = dDDt-dt;		// ��� ����������� ����������� ����������� ����������� �������
-//            if (pCV->strNameNetFsa == "InitFsaWorld") 
-//                Serial.printf("dAmbiguity= %.1f\n", dAmbiguity);
 //            double dTimeTick = tickPrevTime.elapsed()*pCV->dCoefficientTime;
             double dTimeTick = 0;
             if (pCV->pTAppCore->pVarDeltaTimeSystem)
@@ -318,6 +314,9 @@ void TNetFsa::OnIdleSYS(CVarSetting *pCV)
             pCV->pTAppCore->lTimeDeltaFSA = dTimeTick;
             ArithmeticMeanTime.Put(dTimeTick, 20, true);
             dCountDeltaTime++;
+            if (pCV->bIfStepByStep) {
+                pCV->bIfStopAllTasks = true;
+            }
             UpdateVariable();
         }
     }
@@ -359,16 +358,9 @@ void TNetFsa::OnIdleSYS(CVarSetting *pCV)
 //===================================================================
 void TNetFsa::Init(long *idleCount)
 {
-    SaveCountDispMain= idleCount;
-    CountDispMain = *idleCount;
-    pid_task = new PID[len_pid];
-//    simple_timer.start();
-//	SimpleTimer	s_timer;
-//    s_timer.start();
-//    std::this_thread::sleep_for(std::chrono::milliseconds(500));
-
-//    std::cout << "Elapsed: " << s_timer.elapsed() << " ms" << std::endl;    
-//    std::cout << "Elapsed: " << simple_timer.elapsed() << " ms" << std::endl;    
+ SaveCountDispMain= idleCount;
+ CountDispMain = *idleCount;
+ pid_task = new PID[len_pid];
 }
 //===================================================================
 //                                                           DispMain

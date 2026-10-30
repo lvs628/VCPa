@@ -3,8 +3,8 @@
 
 #include "SetLFsaHdr.h"
 
-typedef vector<TNetFsa*> TPArrayNetFsa;
-typedef vector<TNetFsa*>::iterator TPIteratorNetFsa;
+typedef vector<TNetFsa*> TIArrayNetFsa;
+typedef vector<TNetFsa*>::iterator TIIteratorNetFsa;
 typedef vector<TNetFsa> TArrayNetFsa;
 typedef vector<TNetFsa>::iterator TIteratorNetFsa;
 
@@ -24,8 +24,8 @@ public:
 
 	TNetFsa* pNetFsa;
 
-    TPArrayNetFsa PArrayNetFsa;
-    TPIteratorNetFsa PIteratorNetFsa;
+    TIArrayNetFsa IArrayNetFsa;
+//    TIIteratorNetFsa IIteratorNetFsa;         // так не работает
 
 	CSetLFsaHdr	*pSetLFsaHdr;
 	long	lNumberOfTasks;

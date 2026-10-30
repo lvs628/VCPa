@@ -33,6 +33,7 @@ TAppProcesses::~TAppProcesses(void)
         delete pTAppDrv;
 }
 
+//*
 bool TAppProcesses::LoadConfiguration(void)
 {
     pTAppDrv	= new TAppDrv(this);
@@ -42,21 +43,17 @@ bool TAppProcesses::LoadConfiguration(void)
         Sensors;1;1;1;10;нет;0;Sensors;1;0;0;0;1;0;0;0;;0;1000;0;0;0;1;1;
         Models;1;1;0;20;нет;0;Models;1;0;0;0;1;0;0;0;;0;1000;0;0;0;1;1;
     */
-    string strV= "Setting1;1;1000;InitFsaWorld;1;0;InitFsaWorld;1;1;";
+    string strV= "Setting1;1;1000;InitFsaWorld;1;0;InitFsaWorld;0;1;1;";
     CVarSetting var(this, strV);
     pSetVarSetting->Add(var);
 
-    string strV2= "Setting2;1;10;FsaWorld2;1;0;FsaWorld2;1;1;";
+    string strV2= "Setting2;1;10;FsaWorld2;1;0;FsaWorld2;0;1;1;";
     CVarSetting var2(this, strV2);
     pSetVarSetting->Add(var2);
 
-    string strMax= "MaxSpeed;1;1;MaxSpeed;1;0;MaxSpeed;1;1;";
+    string strMax= "MaxSpeed;1;1;MaxSpeed;1;0;MaxSpeed;0;1;1;";
     CVarSetting varMax(this, strMax);
     pSetVarSetting->Add(varMax);
-
-    string strSysDlg= "SysDlg;1;40;SysDlg;1;0;SysDlg;1;1;";
-    CVarSetting varSysDlg(this, strSysDlg);
-    pSetVarSetting->Add(varSysDlg);
 
     string str = "Setting1";
     pCVarSetting = pSetVarSetting->GetAddressVar(str);
@@ -278,6 +275,7 @@ int TAppProcesses::LoadConfig()
 //    strFil  = vCircuit;
 //    pSetVarCircuit->ReadDat(strPath, strFil);
     pSetVarCircuit->CreateLink();
+    pVarDeltaTimeSystem = nullptr;
     pVarDeltaTimeSystem = nullptr;
 //===========================================================================================
 //=============    создаем масссив автоматов        ===========================================

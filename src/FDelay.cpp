@@ -8,6 +8,7 @@
 #include "netfsa.h"
 #include "larc.h"
 #include "TAppCore.h"
+#include "SetVarSetting.h"
 
 #ifdef _DEBUG
 #undef THIS_FILE
@@ -30,6 +31,18 @@ CFDelay::CFDelay(long lD, LFsaAppl *pL):LFsaAppl(DelayTBL, "CFDelay", nullptr)
 {
     pLFsaAppl = pL;
     int dT;
+    TNetFsa *pNet = pLFsaAppl->GetPointerToNet();
+    if (pNet) {
+        strNameNet = (pLFsaAppl->GetPointerToNet())->strName;
+        CVarSetting *pSV = pLFsaAppl->pTAppCore->pSetVarSetting->GetAddressVar(strNameNet);
+        int n = pSV->dDeltaTime;
+        nAccount = lD/n;
+    }
+    else {
+        nAccount = lD;
+    }
+    return;
+
     dT = pLFsaAppl->pTAppCore->pCVarSetting->dDeltaTime;
     if (dT>0) {
         nAccount = lD/dT;

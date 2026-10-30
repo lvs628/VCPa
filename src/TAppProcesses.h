@@ -1,7 +1,9 @@
 #pragma once
 #include "TAppVar.h"
 #include "deffsaprc.h"
-
+#ifdef _WIN32
+#include "ctime.h"
+#endif
 class TAppProcesses :
 	public TAppVar
 {
@@ -14,6 +16,9 @@ public:
 	bool LinkVar();
 	TAppProcesses(void);
 	~TAppProcesses(void);
+#ifdef _WIN32
+    CTime tickT0;
+#endif
     int LoadConfig();
     virtual bool LoadConfiguration(void);
 //    LFsaAppl* arLibraryFsa[100];

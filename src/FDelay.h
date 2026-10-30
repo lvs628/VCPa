@@ -27,6 +27,7 @@ protected:
     double dDelta;
     LFsaAppl *pLFsaAppl{nullptr};
     int nAccount{0};
+    string strNameNet;
 };
 
 #endif // !defined(AFX_FDELAY_H)

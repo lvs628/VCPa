@@ -18,7 +18,9 @@ TAppCore::TAppCore(void)
     pSetVarFSA = nullptr;
 
     ReloadVCPa();
-
+#ifdef _WIN32
+    tk0.start();
+#endif
     nSizeGlbVars	= 0;
     nSizeLocVars	= 0;
     strCurrentWorldFSA = "";
@@ -180,18 +182,18 @@ int	TAppCore::SizeAllVars(int nMode) {
 
 bool TAppCore::TCreationOfLinksForVariables(string strNameFsaWorld)
 {
-// ���������/������� ������ ��� ���������� ��������� ���� ���������� �����������
-    TPIteratorNetFsa IIteratorNF = pCArrayNetFsa->PArrayNetFsa.begin();
-    while (IIteratorNF!=pCArrayNetFsa->PArrayNetFsa.end()) {
+// ?????????/??????? ?????? ??? ?????????? ????????? ???? ?????????? ???????????
+    TIIteratorNetFsa IIteratorNF = pCArrayNetFsa->IArrayNetFsa.begin();
+    while (IIteratorNF!=pCArrayNetFsa->IArrayNetFsa.end()) {
         TNetFsa* pNet = *IIteratorNF++;
-		if (strNameFsaWorld=="")
-			pNet->TCreationOfLinksForVariables();
-		else {
-			if (pNet->strName == strNameFsaWorld)
-				pNet->TCreationOfLinksForVariables();
-		}
-	}
-	return true;
+        if (strNameFsaWorld=="")
+            pNet->TCreationOfLinksForVariables();
+        else {
+            if (pNet->strName == strNameFsaWorld)
+                pNet->TCreationOfLinksForVariables();
+        }
+    }
+    return true;
 }
 
 TNetFsa* TAppCore::GetAdressNetFsa(string str) { return pCArrayNetFsa->GetAdressNetFsa(str); }
@@ -269,3 +271,15 @@ void TAppCore::ReloadVCPa(void)
     pVarDeltaTimeSystem = nullptr;
     pCVarSetting = nullptr;
 }
+
+#ifdef _WIN32
+QTime TAppCore::TheTimeReference(void)
+{
+    return tk0;
+}
+#else
+long TAppCore::TheTimeReference(void)
+{
+    return tk0;
+}
+#endif

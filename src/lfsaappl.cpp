@@ -171,7 +171,10 @@ string  LFsaAppl::FGetNameFsa() const {return nameFsa;}
 CLocVar* LFsaAppl::CreateLocVar(string namVar, unsigned int unType, string strComment, bool bSave, string strInit, string strNameNetFsa)
 {
     CLocVar *pCLocVar;	CLocVar var; var.unTypeVar = unType;
-    var.pLFsaAppl = this; var.pLFsaType = this; var.bIfInit = true;	var.bIfLocal = true;
+    var.pLFsaAppl = this; var.pLFsaType = this;
+    if (strInit != "")
+        var.bIfInit = true;
+    var.bIfLocal = true;
     var.strName = namVar;	var.strComment = strComment;
     var.strNameNetFsa = strNameNetFsa;
     var.pTNetFsa = pTAppCore->GetAdressNetFsa(strNameNetFsa);
@@ -191,28 +194,76 @@ CLocVar* LFsaAppl::CreateLocVar(string namVar, unsigned int unType, string strCo
         if (bAdd) {
             pCLocVar = pCSetLocVar->GetAddressVar(namVar);
             if (pCLocVar->bIfInit) {
-                if (pCLocVar->unTypeVar == CVar::vtString) {
-                    pCLocVar->SetDataSrc(nullptr, var.strInitValue, nullptr);
-                    pCLocVar->UpdateVariable();
-                }
-                else {
-                    string sss;
-                    if (pCLocVar->unTypeVar == CVar::vtFsastate) {
-                        sss = pCLocVar->strng;
+                if (var.strInitValue != "") {
+                    if (pCLocVar->unTypeVar == CVar::vtString) {
+                        pCLocVar->SetDataSrc(nullptr, var.strInitValue, nullptr);
+                        pCLocVar->UpdateVariable();
                     }
-                    double d=0;
-                    if (pCLocVar->strInitValue!="")
-                        d = stod(pCLocVar->strInitValue);
-                    pCLocVar->SetDataSrc(nullptr, d);
-                    pCLocVar->UpdateVariable();
-                    if (pCLocVar->unTypeVar == CVar::vtFsastate) {
-                        pCLocVar->strng = sss;
+                    else {
+                        string sss;
+                        if (pCLocVar->unTypeVar == CVar::vtFsastate) {
+                            sss = pCLocVar->strng;
+                        }
+                        double d=0;
+                        if (pCLocVar->strInitValue!="")
+                            d = stod(pCLocVar->strInitValue);
+                        pCLocVar->SetDataSrc(nullptr, d);
+                        pCLocVar->UpdateVariable();
+                        if (pCLocVar->unTypeVar == CVar::vtFsastate) {
+                            pCLocVar->strng = sss;
+                        }
                     }
                 }
             }
         }
     }
     return pCLocVar;
+}
+TVarRead* LFsaAppl::CreateGlbVar(string namVar, unsigned int unType, string strComment,
+                                 bool bSave, string strInit, string strNameNetFsa, bool bSerial)
+{
+    string strType = itoa(unType);
+    string strSerial = itoa(bSerial);
+    string strVarStart = namVar +";"
+            + strComment + ";"
+            + strType + ";"
+            + strInit + ";"
+            + ";;;;;;;;"
+            + strNameNetFsa + ";"
+            + "0;"
+            + strSerial +";"
+            + "0;0;"; // нет инициализации
+    TVarRead varStrt(pTAppProcesses->pTAppDrv,strVarStart);
+    varStrt.unTypeVar = unType;
+    varStrt.strInitValue = strInit;
+    pTAppProcesses->pTAppDrv->pSetVarRead->pArray->push_back(varStrt);
+    TVarRead *varStart = pTAppProcesses->pTAppDrv->pSetVarRead->GetAddressVar(namVar.c_str());
+
+    if (varStart) {
+        if (varStart->bIfInit) {
+            if (varStart->unTypeVar == CVar::vtString) {
+                varStart->SetDataSrc(nullptr, varStart->strInitValue, nullptr);
+                varStart->UpdateVariable();
+            }
+            else {
+                string sss;
+                if (varStart->unTypeVar == CVar::vtFsastate) {
+                    sss = varStart->strng;
+                }
+                double d = atof(varStart->strInitValue.c_str());
+//                double d = QString(varStart->strInitValue.c_str()).toDouble();
+                varStart->SetDataSrc(nullptr, d);
+                varStart->UpdateVariable();
+                if (varStart->unTypeVar == CVar::vtFsastate) {
+                    varStart->strng = sss;
+                }
+            }
+        }
+    }
+
+
+    return varStart;
+
 }
 //	установка/сброс блокировки определенным процессом
 //bool	LFsaAppl::FSetLocking(bool bSet, LFsaAppl *pOwner, string strNameVar)
@@ -300,7 +351,12 @@ string LFsaAppl::FGetState(int nNum)
     }
     else {
     }
-    if (!FIsActiveTask()) return "not active";
+    if (!FIsActiveTask()) {
+        sss = string(pWSP->arc_t->pNextState->szName);
+        return sss;
+    }
+
+//  return "not active";
 
     if (pWSPF->flink==pWSPF->blink) {
         if (pWSPF->arc_t) return pWSPF->arc_t->szSt1;	// исправлено 07.10.2005
@@ -333,12 +389,9 @@ string LFsaAppl::FGetState(int nNum)
 //===================================================================
 TASK* LFsaAppl::FGetTask()
 {
-/*    
     if (!pWSP)
         return nullptr;
     return pWSP->pTask;
-*/    
-    return nullptr;
 }
 
 TNetFsa* LFsaAppl::GetPointerToNet(string str)
@@ -624,7 +677,7 @@ TASK*  LFsaAppl::FLoad (TNetFsa *NetFsa, string strProc, int pri, bool bYes, CVa
 //                n = NetFsa->ArrayILFsaAppl.size();
             }
         }
-        FInit();
+//        FInit();
         return pT;
     }
     else return nullptr;

@@ -10,10 +10,11 @@ VCPaCore::VCPaCore()
 
 }
 TAppProcesses *pTAppProcesses = nullptr;
+TAppProcesses TApp;
 TAppProcesses* VCPaCore_init()
 {
     pTAppProcesses = nullptr;
-    pTAppProcesses = new TAppProcesses();
+    pTAppProcesses = &TApp;
     bool bRet = pTAppProcesses->LoadConfiguration();
     if (!bRet) {
         return nullptr;
@@ -27,13 +28,14 @@ void VCPaCore_delete() {
     pTAppProcesses = nullptr;
 }
 
-static TPIteratorNetFsa IIteratorNetFsa;
+#include "stdafx.h"
+static TIIteratorNetFsa IIteratorNetFsa;
 static TIteratorCVarSetting nextSet;
 void VCPaCore_TimerEvent(int nId) {
 //*
     if (pTAppProcesses) {
         pTAppProcesses->llVCPaSystemTime++;
-        IIteratorNetFsa = pTAppProcesses->pCArrayNetFsa->PArrayNetFsa.begin();
+        IIteratorNetFsa = pTAppProcesses->pCArrayNetFsa->IArrayNetFsa.begin();
 
         nextSet = pTAppProcesses->pSetVarSetting->pArray->begin();
         while (nextSet != pTAppProcesses->pSetVarSetting->pArray->end()) {
@@ -47,6 +49,7 @@ void VCPaCore_TimerEvent(int nId) {
             }
             nextSet++;
         }
+        pTAppProcesses->pTAppDrv->pSetVarRead->UpdateVariable();
     }
 
 //*/

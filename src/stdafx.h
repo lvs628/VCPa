@@ -11,14 +11,18 @@ using namespace std;
 #include <cstdlib>
 #include "vcpalibrary.h"
 #include "esp_timer.h"
-//#include <QDebug>
 #include "SetVarSetting.h"
 #include "netfsa.h"
 #include "ArrayNetFsa.h"
 #include "SetVarFSA.h"
 #include "SetVarPrmProc.h"
-//#include <QString>
-//#include <QDebug>
+#include "tappdrv.h"
+#include "TSetVarRead.h"
+#ifdef _WIN32
+#include <QString>
+#include <QDebug>
+#endif
+#include "TAppProcesses.h"
 extern string itoa(int n);
 
 #endif

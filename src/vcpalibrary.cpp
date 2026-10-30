@@ -1,18 +1,16 @@
 #include "vcpalibrary.h"
 #include "ctime.h"
-//#include "mainwindow.h"
+#ifdef _WIN32
+#include "mainwindow.h"
 
-//extern MainWindow *pMainWindow;
-
-//CTime tickT0;
+extern MainWindow *pMainWindow;
 
 //unsigned long lastUpdateTime;
-/*
+CTime tickT0;
 int64_t  millis()
 {
     return pMainWindow->tickT0.elapsed()/1000;
 }
-*/    
 vector<string> splitString(const string& input, char delimiter) {
     vector<std::string> tokens;
     stringstream ss(input);
@@ -25,6 +23,7 @@ vector<string> splitString(const string& input, char delimiter) {
     }
     return tokens;
 }
+#endif
 
 vector<string> splitString(const string& input, const string& delimiter) {
     vector<string> result;
@@ -58,3 +57,11 @@ long esp_timer_get_time()
     return pMainWindow->tickT0.elapsed()*1000;
 }
 */    
+int random(int num)
+{
+    int n = rand();
+    double m =  (n/32767.0)*num;
+    if (m<1)
+        m *=num;
+    return m;
+}
